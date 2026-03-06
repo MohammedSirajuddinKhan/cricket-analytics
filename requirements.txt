@@ -1,0 +1,29 @@
+# Cricket Player Trends Analyzer - Requirements
+# Python 3.8+ required
+
+# Web Scraping
+requests==2.31.0
+beautifulsoup4==4.12.3
+selenium==4.20.0
+webdriver-manager==4.0.1
+lxml==5.2.1
+
+# Data Processing
+pandas==2.2.2
+numpy==1.26.4
+openpyxl==3.1.2
+
+# Machine Learning
+scikit-learn==1.5.0
+scipy==1.13.0
+joblib==1.4.2
+
+# Visualization
+matplotlib==3.8.4
+seaborn==0.13.2
+
+# Configuration & Utilities
+python-dotenv==1.0.1
+
+# Optional: ESPN Cricinfo API (if available)
+# python-espncricinfo==0.5.2
