@@ -9,12 +9,21 @@ pip install -r requirements.txt
 
 ### 2. Run the Project (Using Sample Data)
 ```bash
-# Option A: Full demo with visualization
+# Option A: Full demo with auto-opening dashboard ⚡
 python main.py --analyze --predict --export
 
-# Option B: Just run everything
+# Option B: Everything (including scraping simulation)
 python main.py --all
+
+# Option C: Without auto-opening dashboard
+python main.py --all --no-open
 ```
+
+**🎉 What just happened:**
+- ✅ Data analyzed, predictions generated, visualizations created
+- ✅ **Dashboard automatically opened in your browser**
+- ✅ **Power BI Desktop launched** (if installed on your system)
+- ✅ All CSV files and charts saved to `outputs/`
 
 ### 3. View Results
 Check the `outputs/` folder for:

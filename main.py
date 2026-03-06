@@ -13,6 +13,7 @@ from utils import setup_logging, ensure_directory, save_json, Config
 from scraper import CricketScraper
 from analyzer import CricketAnalyzer
 from predictor import PerformancePredictor
+from powerbi_launcher import PowerBILauncher
 
 
 class CricketPlayerTrendsAnalyzer:
@@ -36,6 +37,7 @@ class CricketPlayerTrendsAnalyzer:
         self.scraper = None
         self.analyzer = None
         self.predictor = None
+        self.powerbi_launcher = PowerBILauncher(logger=self.logger)
         
         # Ensure directories exist
         self._setup_directories()
@@ -258,10 +260,13 @@ class CricketPlayerTrendsAnalyzer:
             self.logger.error(f"Prediction failed: {e}")
             return False
     
-    def export_powerbi(self) -> bool:
+    def export_powerbi(self, open_dashboard: bool = True) -> bool:
         """
-        Export data in Power BI-ready format
+        Export data in Power BI-ready format and optionally open dashboard
         
+        Args:
+            open_dashboard: Whether to auto-open the dashboard
+            
         Returns:
             True if successful
         """
@@ -343,6 +348,25 @@ class CricketPlayerTrendsAnalyzer:
             self.logger.info("Power BI export completed successfully")
             self.logger.info(f"Files exported to {Config.OUTPUTS}/")
             
+            # Auto-open dashboard if requested
+            if open_dashboard:
+                self.logger.info("\n" + "=" * 70)
+                self.logger.info("OPENING DASHBOARD...")
+                self.logger.info("=" * 70 + "\n")
+                
+                # Launch dashboard (Power BI Desktop or HTML)
+                dashboard_opened = self.powerbi_launcher.launch_dashboard(
+                    output_dir=Config.OUTPUTS,
+                    prefer_powerbi=True
+                )
+                
+                if dashboard_opened:
+                    self.logger.info("\n✓ Dashboard opened successfully!")
+                    self.logger.info("  Check your browser and/or Power BI Desktop")
+                else:
+                    self.logger.warning("\n⚠ Dashboard auto-open failed")
+                    self.logger.info(f"  Manually open: {Config.OUTPUTS}/cricket_dashboard.html")
+            
             return True
             
         except Exception as e:
@@ -350,13 +374,15 @@ class CricketPlayerTrendsAnalyzer:
             return False
     
     def run_full_pipeline(self, series: str = "IPL2024", 
-                         num_players: int = 50) -> bool:
+                         num_players: int = 50,
+                         open_dashboard: bool = True) -> bool:
         """
-        Run complete analysis pipeline
+        Run complete analysis pipeline with auto-dashboard opening
         
         Args:
             series: Series name
             num_players: Number of players to analyze
+            open_dashboard: Whether to auto-open dashboard
             
         Returns:
             True if successful
@@ -383,7 +409,7 @@ class CricketPlayerTrendsAnalyzer:
         
         # Step 4: Export
         self.logger.info("Step 4/4: Power BI Export")
-        export_success = self.export_powerbi()
+        export_success = self.export_powerbi(open_dashboard=open_dashboard)
         
         self.logger.info("=" * 70)
         if export_success:
@@ -403,8 +429,11 @@ def main():
         formatter_class=argparse.RawDescriptionHelpFormatter,
         epilog="""
 Examples:
-  # Run full pipeline
+  # Run full pipeline (auto-opens dashboard)
   python main.py --all
+  
+  # Run without auto-opening dashboard
+  python main.py --all --no-open
   
   # Run individual steps
   python main.py --scrape --series IPL2024
@@ -439,6 +468,8 @@ Examples:
     parser.add_argument('--log-level', type=str, default='INFO',
                        choices=['DEBUG', 'INFO', 'WARNING', 'ERROR'],
                        help='Logging level (default: INFO)')
+    parser.add_argument('--no-open', action='store_true',
+                       help='Disable auto-opening of dashboard (dashboard will still be created)')
     
     args = parser.parse_args()
     
@@ -453,7 +484,11 @@ Examples:
     try:
         # Run full pipeline
         if args.all:
-            success = app.run_full_pipeline(args.series, args.players)
+            success = app.run_full_pipeline(
+                args.series, 
+                args.players,
+                open_dashboard=not args.no_open
+            )
             sys.exit(0 if success else 1)
         
         # Run individual steps
@@ -473,7 +508,7 @@ Examples:
             success = app.predict_performance() and success
         
         if args.export:
-            success = app.export_powerbi() and success
+            success = app.export_powerbi(open_dashboard=not args.no_open) and success
         
         sys.exit(0 if success else 1)
         

@@ -83,24 +83,46 @@ pip install -r requirements.txt
 ### Run the Full Pipeline
 
 ```bash
-# Option 1: Quick demo with sample data (no scraping)
+# Option 1: Quick demo with sample data (auto-opens dashboard)
 python main.py --analyze --predict --export
 
-# Option 2: Full pipeline (scrape + analyze + predict + export)
+# Option 2: Full pipeline (opens in browser + Power BI Desktop)
 python main.py --all
 
-# Option 3: Custom series
+# Option 3: Run without opening dashboard
+python main.py --all --no-open
+
+# Option 4: Custom series
 python main.py --all --series IPL2025 --players 100
 ```
 
-**Output**: Check `outputs/` folder for:
-- `players.csv`, `trends.csv`, `predictions_powerbi.csv` → Import to Power BI
-- `dream_team.csv` → Top 11 predicted performers
-- `*.png` → Visualizations (form trends, clusters, feature importance)
+**Output**: 
+- Check `outputs/` folder for CSV files and visualizations
+- **Dashboard automatically opens** in your browser (HTML) and Power BI Desktop (if installed)
+- Interactive analytics ready to explore!
 
 ---
 
 ## 📊 Usage Examples
+
+### Interactive Dashboard (NEW!)
+
+**The project now automatically opens an interactive dashboard when you run it!**
+
+```bash
+# Run and auto-open dashboard
+python main.py --all
+```
+
+**What opens:**
+1. **Power BI Desktop** (if installed) - Professional BI tool
+2. **HTML Dashboard** (always) - Interactive web-based analytics
+3. Both show: Dream Team XI, predictions, visualizations, trends
+
+**Disable auto-open:**
+```bash
+python main.py --all --no-open
+```
 
 ### Individual Pipeline Steps
 
