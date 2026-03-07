@@ -2,7 +2,7 @@
 
 **A Complete Python Final-Year Project for Cricket Analytics**
 
-Automated web scraping, data analysis, performance prediction, and Power BI integration for ESPN Cricinfo cricket statistics. Built with production-grade code quality, machine learning, and comprehensive visualizations.
+Automated web scraping, data analysis, performance prediction, and modern interactive web dashboard for ESPN Cricinfo cricket statistics. Built with production-grade code quality, machine learning, and comprehensive visualizations.
 
 ---
 
@@ -13,7 +13,7 @@ This project provides an end-to-end solution for analyzing cricket player perfor
 - **Web Scraping**: Robust data collection from ESPN Cricinfo with retry logic and Selenium support
 - **Data Analysis**: Advanced feature engineering, trend detection, and K-Means clustering
 - **ML Prediction**: RandomForest regression for predicting next-match performance
-- **Power BI Ready**: Export formatted CSVs for seamless Power BI dashboard creation
+- **Modern Web Dashboard**: Interactive charts, live data visualization with Chart.js
 - **Production Quality**: Error handling, logging, unit tests, and OOP design
 
 ---
@@ -39,9 +39,10 @@ cricket-analytics/
 │
 ├── outputs/              # Generated files
 │   ├── predictions.csv   # ML predictions
-│   ├── players.csv       # Power BI: Players table
-│   ├── trends.csv        # Power BI: Time series
+│   ├── players.csv       # Player statistics table
+│   ├── trends.csv        # Time series data
 │   ├── dream_team.csv    # Top 11 predicted XI
+│   ├── cricket_dashboard.html  # Interactive web dashboard
 │   └── *.png             # Visualizations
 │
 ├── logs/                 # Application logs
@@ -55,11 +56,34 @@ cricket-analytics/
 
 ## 🚀 Quick Start
 
-### Prerequisites
+### ⚡ SIMPLEST METHOD (Recommended!)
+
+**Just want to see it work? No command-line arguments needed!**
+
+#### Windows Users (Easiest):
+1. Double-click **`RUN_ME.bat`** ✨
+2. Wait for the magic to happen... ☕
+3. Dashboard opens automatically in your browser! 🎉
+
+#### All Platforms:
+```bash
+python run.py
+```
+
+**That's it!** The single command above will:
+- ✅ Scrape real-time data from ESPN Cricinfo
+- ✅ Analyze player performance & trends
+- ✅ Generate ML predictions
+- ✅ Create and auto-open interactive dashboard in browser
+
+---
+
+### 📋 Prerequisites
 
 - Python 3.8 or higher
 - pip (Python package manager)
 - Google Chrome (for Selenium scraping - optional)
+- Internet connection (for web scraping)
 
 ### Installation
 
@@ -80,44 +104,86 @@ source venv/bin/activate
 pip install -r requirements.txt
 ```
 
-### Run the Full Pipeline
+---
+
+### 🎯 Advanced Usage (CLI Options)
+
+**For power users who want more control:**
 
 ```bash
-# Option 1: Quick demo with sample data (auto-opens dashboard)
-python main.py --analyze --predict --export
-
-# Option 2: Full pipeline (opens in browser + Power BI Desktop)
+# Full pipeline with default settings
 python main.py --all
 
-# Option 3: Run without opening dashboard
+# Run without auto-opening dashboard
 python main.py --all --no-open
 
-# Option 4: Custom series
+# Custom series and player count
 python main.py --all --series IPL2025 --players 100
+
+# Use Selenium for more robust scraping
+python main.py --all --selenium
 ```
 
 **Output**: 
 - Check `outputs/` folder for CSV files and visualizations
-- **Dashboard automatically opens** in your browser (HTML) and Power BI Desktop (if installed)
-- Interactive analytics ready to explore!
+- **Dashboard automatically opens** in your browser with interactive charts
+- Live analytics and predictions ready to explore!
 
 ---
 
 ## 📊 Usage Examples
 
-### Interactive Dashboard (NEW!)
+### 📊 Interactive Web Dashboard
 
-**The project now automatically opens an interactive dashboard when you run it!**
+**The project automatically opens a modern interactive dashboard in your browser!**
 
 ```bash
 # Run and auto-open dashboard
 python main.py --all
 ```
 
-**What opens:**
-1. **Power BI Desktop** (if installed) - Professional BI tool
-2. **HTML Dashboard** (always) - Interactive web-based analytics
-3. Both show: Dream Team XI, predictions, visualizations, trends
+**What you get:**
+1. **Modern Web Dashboard** - Interactive charts powered by Chart.js
+2. **Live Data Visualization** - Real-time player statistics and trends
+3. **Features**: Dream Team XI, predictions, interactive graphs, player clusters
+
+**View Dashboard with Local Server (Recommended):**
+
+The project includes a professional Python HTTP server (like Node.js live-server) that hosts your dashboard locally:
+
+```bash
+# Quick method - Windows users
+start_server.bat
+
+# OR - All platforms  
+python serve_dashboard.py
+```
+
+**Server Features:**
+- 🚀 **Auto-finds available port** - No more "port already in use" errors!
+- 🌐 **Professional server output** - See exactly what's happening
+- 📊 **Request logging** - Monitor all file accesses with timestamps
+- ⚡ **Auto-opens browser** - One command to launch everything
+- 🔄 **CORS headers** - Proper local development setup
+- 📁 **Serves all files** - HTML, CSV, images, everything
+
+**Server will automatically:**
+1. Find an available port (8000, or 8001, 8002... if taken)
+2. Start serving from `outputs/` directory
+3. Open dashboard in your browser
+4. Show request logs with timestamps
+
+**Custom port:**
+```bash
+python serve_dashboard.py --port 8080
+```
+
+**Don't auto-open browser:**
+```bash
+python serve_dashboard.py --no-open
+```
+
+See **[SERVER_GUIDE.md](SERVER_GUIDE.md)** for complete documentation.
 
 **Disable auto-open:**
 ```bash
@@ -136,7 +202,7 @@ python main.py --analyze
 # 3. Train ML model and predict performance
 python main.py --predict
 
-# 4. Export Power BI-ready CSVs
+# 4. Export data files and open dashboard
 python main.py --export
 ```
 
@@ -203,43 +269,37 @@ python main.py --analyze --input-file data/custom/my_data.csv
 - R² score, MAE, RMSE (saved to `outputs/model_metrics.json`)
 - Model saved as `outputs/cricket_predictor_model.pkl`
 
-### 4. Power BI Integration
+### 4. Web Dashboard Features
 
-**Exported Files** (`outputs/`):
+**Generated Files** (`outputs/`):
 
 | File | Description | Columns |
 |------|-------------|---------|
+| `cricket_dashboard.html` | Interactive web dashboard | - |
 | `players.csv` | Main player stats | PlayerID, Name, Team, Runs, StrikeRate, FormScore, Cluster |
 | `trends.csv` | Time-series data | PlayerID, Player, Date, Metric (runs/SR/form), Value |
 | `predictions_powerbi.csv` | Predictions | Player, Team, CurrentRuns, PredictedRuns |
 | `dream_team.csv` | Top 11 XI | Position, Name, Role, PredictedRuns |
 
-**Power BI Setup**:
+**Dashboard Features**:
 
-1. **Import Data**:
-   - Open Power BI Desktop
-   - Get Data → Text/CSV → Select `outputs/players.csv`
-   - Repeat for `trends.csv`, `predictions_powerbi.csv`
+1. **Interactive Charts**:
+   - Form Index Bar Chart - Top 10 players visualization
+   - Team Runs Pie Chart - Distribution across teams
+   - Strike Rate Scatter Plot - Performance analysis
+   - Player Clusters Polar Chart - Skill-based grouping
 
-2. **Create Relationships**:
-   - Link `players[PlayerID]` ← → `trends[PlayerID]`
-   - Link `players[Name]` ← → `predictions[Player]`
+2. **Live Data Tables**:
+   - Dream Team XI with rankings
+   - Player statistics
+   - Performance predictions
+   - Real-time filtering and sorting
 
-3. **DAX Measures** (Add to `players` table):
-
-```DAX
-// Form Rank
-FormRank = RANKX(ALL('players'), [FormScore], , DESC)
-
-// Average Strike Rate by Team
-AvgSRByTeam = AVERAGEX(FILTER('players', 'players'[Team] = EARLIER('players'[Team])), [StrikeRate])
-
-// Predicted vs Current Delta
-PredictionDelta = RELATED('predictions'[PredictedRuns]) - [CurrentRuns]
-```
-
-4. **Visualizations**:
-   - **Slicers**: Team, Cluster, Year
+3. **Modern UI/UX**:
+   - Chart.js powered interactive visualizations
+   - Responsive design (mobile-friendly)
+   - Gradient backgrounds and smooth animations
+   - One-click CSV downloads
    - **Line Chart**: `trends[Date]` × `trends[Value]` (filter by `trends[Metric]`)
    - **Bar Chart**: Top 10 by FormScore
    - **Scatter**: StrikeRate × Average (size by Runs, color by Cluster)
@@ -374,7 +434,7 @@ python main.py --analyze
 ✅ **Error Resilience**: Try/except, retries, logging  
 ✅ **Type Hints & Docstrings**: All functions documented  
 ✅ **Visualization**: 6+ matplotlib/seaborn plots  
-✅ **Power BI Integration**: Ready-to-use dashboards  
+✅ **Modern Web Dashboard**: Interactive Chart.js visualizations  
 ✅ **Unit Tests**: 5+ test cases  
 ✅ **Git-Ready**: .gitignore, requirements.txt, README  
 
@@ -382,30 +442,37 @@ python main.py --analyze
 
 ---
 
-## 📝 Sample Power BI Dashboard Layout
+## 📝 Web Dashboard Preview
 
 ```
 ┌─────────────────────────────────────────────────────────────┐
-│  Cricket Player Performance Dashboard - IPL 2024            │
+│  🏏 Cricket Analytics Hub 2026                              │
+│  AI-Powered Performance Prediction & Real-Time Analytics    │
 ├─────────────────────────────────────────────────────────────┤
+│  🔴 Live Data from ESPN Cricinfo                            │
 │                                                             │
-│  [Filters: Team ▼] [Year ▼] [Cluster ▼]                   │
+│  ┌──────────────┐ ┌──────────────┐ ┌──────────────┐       │
+│  │ 50 Players   │ │ 85.6% R²     │ │ 20 Predictions│       │
+│  │ Analyzed     │ │ ML Accuracy  │ │ Generated     │       │
+│  └──────────────┘ └──────────────┘ └──────────────┘       │
 │                                                             │
+│  🏆 Dream Team XI - Top Predicted Performers                │
+│  ┌─────────────────────────────────────────────┐           │
+│  │ Rank | Player      | Team | Predicted Runs  │           │
+│  │  🥇  | Player 1    | MI   | 450             │           │
+│  │  🥈  | Player 2    | CSK  | 425             │           │
+│  └─────────────────────────────────────────────┘           │
+│                                                             │
+│  📊 Performance Analytics (Interactive Charts)              │
 │  ┌──────────────────┐  ┌──────────────────┐               │
-│  │ Avg Strike Rate  │  │ Total Players    │               │
-│  │     142.5        │  │       50         │               │
+│  │ Form Index       │  │ Team Runs        │               │
+│  │ (Bar Chart)      │  │ (Pie Chart)      │               │
 │  └──────────────────┘  └──────────────────┘               │
 │                                                             │
-│  ┌────────────────────────────────────────┐                │
-│  │ Top 10 Players by Form Index (Bar)     │                │
-│  └────────────────────────────────────────┘                │
-│                                                             │
 │  ┌──────────────────┐  ┌──────────────────┐               │
-│  │ Performance      │  │ Form Trends      │               │
-│  │ Scatter Plot     │  │ (Line Chart)     │               │
+│  │ Strike Rate vs   │  │ Player Clusters  │               │
+│  │ Average (Scatter)│  │ (Polar Chart)    │               │
 │  └──────────────────┘  └──────────────────┘               │
-│                                                             │
-│  ┌────────────────────────────────────────┐                │
 │  │ Dream Team XI - Predicted Performers   │                │
 │  │ (Table with Conditional Formatting)    │                │
 │  └────────────────────────────────────────┘                │

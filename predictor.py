@@ -230,6 +230,11 @@ class PerformancePredictor:
         
         # Create results DataFrame
         results = df[['name', 'team', 'matches', 'runs', 'average', 'strike_rate', 'form_index']].copy()
+        
+        # Add player_type if available
+        if 'player_type' in df.columns:
+            results.insert(2, 'player_type', df['player_type'])
+        
         results['predicted_runs_next_5'] = predictions
         
         # Calculate confidence intervals (using model's prediction variance)
@@ -345,31 +350,99 @@ class PerformancePredictor:
     def generate_dream_team(self, predictions_df: pd.DataFrame, 
                            team_size: int = 11) -> pd.DataFrame:
         """
-        Generate predicted best XI based on predictions
+        Generate balanced predicted best XI based on predictions
+        
+        Creates a balanced team with:
+        - 5-6 Batsmen (Aggressive + Anchor)
+        - 3 All-Rounders
+        - 3-4 Bowlers
         
         Args:
             predictions_df: DataFrame with predictions
-            team_size: Number of players in team
+            team_size: Number of players in team (default: 11)
             
         Returns:
             DataFrame with dream team
         """
-        self.logger.info(f"Generating Dream Team (Top {team_size})...")
+        self.logger.info(f"Generating Balanced Dream Team (Top {team_size})...")
         
-        dream_team = predictions_df.head(team_size).copy()
-        dream_team['position'] = range(1, team_size + 1)
+        df = predictions_df.copy()
         
-        # Add role based on player type
-        if 'player_type' in dream_team.columns:
-            dream_team['role'] = dream_team['player_type']
+        # Determine player_type column name
+        type_col = 'player_type' if 'player_type' in df.columns else 'role'
+        
+        # If no type column exists, assign roles
+        if type_col not in df.columns:
+            df['player_type'] = df.apply(self._assign_role, axis=1)
+            type_col = 'player_type'
+        
+        # Categorize players
+        batsmen = df[df[type_col].str.contains('Batsman|Batsman', case=False, na=False)]
+        bowlers = df[df[type_col].str.contains('Bowler', case=False, na=False)]
+        allrounders = df[df[type_col].str.contains('All-Rounder|Rounder', case=False, na=False)]
+        
+        self.logger.info(f"Available: {len(batsmen)} Batsmen, {len(allrounders)} All-Rounders, {len(bowlers)} Bowlers")
+        
+        # Build balanced team
+        dream_team = pd.DataFrame()
+        
+        # Select top performers from each category
+        # 1. Top 5 Batsmen (by predicted runs)
+        if len(batsmen) >= 5:
+            dream_team = pd.concat([dream_team, batsmen.head(5)])
         else:
-            # Assign roles based on stats
-            dream_team['role'] = dream_team.apply(self._assign_role, axis=1)
+            dream_team = pd.concat([dream_team, batsmen])
         
-        self.logger.info("Dream Team Selected:")
+        # 2. Top 3 All-Rounders (by predicted runs + wickets contribution)
+        if len(allrounders) >= 3:
+            dream_team = pd.concat([dream_team, allrounders.head(3)])
+        else:
+            dream_team = pd.concat([dream_team, allrounders])
+        
+        # 3. Top Bowlers to fill remaining slots
+        remaining_slots = team_size - len(dream_team)
+        if remaining_slots > 0 and len(bowlers) > 0:
+            # For bowlers, consider wickets as well
+            if 'wickets' in bowlers.columns:
+                # Sort by wickets descending (bowlers are valued for wickets)
+                bowlers_sorted = bowlers.sort_values('wickets', ascending=False)
+            else:
+                bowlers_sorted = bowlers
+            dream_team = pd.concat([dream_team, bowlers_sorted.head(remaining_slots)])
+        
+        # If we still need more players, fill with best remaining from predictions
+        remaining_slots = team_size - len(dream_team)
+        if remaining_slots > 0:
+            used_players = set(dream_team['name'])
+            remaining = df[~df['name'].isin(used_players)].head(remaining_slots)
+            dream_team = pd.concat([dream_team, remaining])
+        
+        # Sort by predicted performance and assign positions
+        dream_team = dream_team.sort_values('predicted_runs_next_5', ascending=False)
+        dream_team = dream_team.head(team_size)  # Ensure exactly team_size players
+        dream_team['position'] = range(1, len(dream_team) + 1)
+        
+        # Add role column
+        if 'role' not in dream_team.columns:
+            dream_team['role'] = dream_team[type_col]
+        
+        # Log team composition
+        self.logger.info("=" * 60)
+        self.logger.info("BALANCED DREAM TEAM SELECTED:")
+        self.logger.info("=" * 60)
+        
+        role_counts = dream_team[type_col].value_counts()
+        for role, count in role_counts.items():
+            self.logger.info(f"  {role}: {count} players")
+        
+        self.logger.info("")
+        self.logger.info("Team Lineup:")
         for idx, row in dream_team.iterrows():
-            self.logger.info(f"  {row['position']}. {row['name']} ({row.get('role', 'Player')}) - "
+            role_display = row.get(type_col, 'Player')
+            self.logger.info(f"  {row['position']}. {row['name']:<20} ({role_display:<20}) - "
                            f"Predicted: {row['predicted_runs_next_5']:.0f} runs")
+        
+        self.logger.info("=" * 60)
         
         return dream_team
     

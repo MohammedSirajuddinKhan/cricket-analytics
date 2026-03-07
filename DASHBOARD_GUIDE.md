@@ -1,21 +1,17 @@
-# 🎯 Auto-Dashboard Feature Guide
+# 🎯 Modern Web Dashboard Guide
 
 ## What Just Happened? ✨
 
-When you run the Cricket Player Trends Analyzer, **two dashboards automatically open**:
+When you run the Cricket Player Trends Analyzer, an **interactive web dashboard automatically opens** in your browser!
 
-### 1. 🌐 HTML Interactive Dashboard (Browser)
+### 🌐 Modern Interactive Dashboard
 - Opens in your default web browser
 - **No installation required**
-- Shows all visualizations, predictions, and dream team
-- Download links for CSV files
-- Fully interactive and responsive
-
-### 2. 💼 Power BI Desktop (If Installed)
-- Professional business intelligence tool
-- Advanced data analysis capabilities
-- Custom visualizations and DAX formulas
-- Enterprise-grade reporting
+- Real-time interactive Chart.js visualizations
+- Shows all predictions, dream team XI, and player analytics
+- Fully responsive (works on mobile/tablet)
+- One-click CSV downloads
+- Beautiful gradient UI with smooth animations
 
 ---
 
@@ -25,7 +21,7 @@ When you run the Cricket Player Trends Analyzer, **two dashboards automatically 
 ```bash
 python main.py --analyze --predict --export
 ```
-**Result:** Both dashboards open automatically!
+**Result:** Modern web dashboard opens automatically in your browser!
 
 ### Run Full Pipeline
 ```bash

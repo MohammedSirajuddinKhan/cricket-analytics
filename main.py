@@ -73,10 +73,11 @@ class CricketPlayerTrendsAnalyzer:
         self.logger.info(f"Starting data scraping for {series}...")
         
         try:
-            # Initialize scraper
+            # Initialize scraper with REAL-TIME DATA enabled
             self.scraper = CricketScraper(
                 use_selenium=use_selenium,
                 headless=True,
+                use_real_data=True,  # ✅ REAL-TIME DATA ENABLED
                 logger=self.logger
             )
             
@@ -262,7 +263,7 @@ class CricketPlayerTrendsAnalyzer:
     
     def export_powerbi(self, open_dashboard: bool = True) -> bool:
         """
-        Export data in Power BI-ready format and optionally open dashboard
+        Export data files and optionally open web dashboard
         
         Args:
             open_dashboard: Whether to auto-open the dashboard
@@ -270,7 +271,7 @@ class CricketPlayerTrendsAnalyzer:
         Returns:
             True if successful
         """
-        self.logger.info("Exporting Power BI-ready files...")
+        self.logger.info("Exporting data files...")
         
         try:
             # Load processed data
@@ -286,11 +287,11 @@ class CricketPlayerTrendsAnalyzer:
             
             # Create players.csv for Power BI
             players_df = df_processed[[
-                'player_id', 'name', 'team', 'matches', 'runs', 'balls',
+                'player_id', 'name', 'team', 'player_type', 'matches', 'runs', 'balls',
                 'strike_rate', 'average', 'form_index'
             ]].copy()
             players_df.columns = [
-                'PlayerID', 'Name', 'Team', 'Matches', 'Runs', 'Balls',
+                'PlayerID', 'Name', 'Team', 'Role', 'Matches', 'Runs', 'Balls',
                 'StrikeRate', 'Average', 'FormScore'
             ]
             
@@ -345,24 +346,24 @@ class CricketPlayerTrendsAnalyzer:
             }
             save_json(summary, f"{Config.OUTPUTS}/powerbi_summary.json", self.logger)
             
-            self.logger.info("Power BI export completed successfully")
+            self.logger.info("Data export completed successfully")
             self.logger.info(f"Files exported to {Config.OUTPUTS}/")
             
             # Auto-open dashboard if requested
             if open_dashboard:
                 self.logger.info("\n" + "=" * 70)
-                self.logger.info("OPENING DASHBOARD...")
+                self.logger.info("OPENING WEB DASHBOARD...")
                 self.logger.info("=" * 70 + "\n")
                 
-                # Launch dashboard (Power BI Desktop or HTML)
+                # Launch web dashboard in browser
                 dashboard_opened = self.powerbi_launcher.launch_dashboard(
                     output_dir=Config.OUTPUTS,
-                    prefer_powerbi=True
+                    prefer_powerbi=False
                 )
                 
                 if dashboard_opened:
-                    self.logger.info("\n✓ Dashboard opened successfully!")
-                    self.logger.info("  Check your browser and/or Power BI Desktop")
+                    self.logger.info("\n✓ Dashboard opened successfully in your browser!")
+                    self.logger.info("  Interactive charts and analytics are now available")
                 else:
                     self.logger.warning("\n⚠ Dashboard auto-open failed")
                     self.logger.info(f"  Manually open: {Config.OUTPUTS}/cricket_dashboard.html")
@@ -370,7 +371,7 @@ class CricketPlayerTrendsAnalyzer:
             return True
             
         except Exception as e:
-            self.logger.error(f"Power BI export failed: {e}")
+            self.logger.error(f"Data export failed: {e}")
             return False
     
     def run_full_pipeline(self, series: str = "IPL2024", 
@@ -456,7 +457,7 @@ Examples:
     parser.add_argument('--predict', action='store_true',
                        help='Predict player performance')
     parser.add_argument('--export', action='store_true',
-                       help='Export Power BI-ready files')
+                       help='Export data files and open web dashboard')
     
     # Configuration options
     parser.add_argument('--series', type=str, default='IPL2024',
